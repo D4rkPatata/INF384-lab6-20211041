@@ -2,13 +2,25 @@
 
 ## Requisito → gate → evidencia
 
-| Requisito | Gate (herramienta y umbral) | Bloquea / avisa | Etapa | Run fallido | Run corregido |
-| --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| Requisito | Gate / Test | Bloquea / avisa | Evidencia de falla | Evidencia de corrección |
+| --- | --- | --- | --- | --- |
+| 2.1 — más de 100 códigos → 400 | Test `2.1 con 101 códigos responde 400 con el mensaje de límite` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 2.2 — responde en < 1 s | Test `2.2 con 100 códigos responde 200 en menos de 1 s` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 2.3 — cuerpo > 100 KB → 413 | Test `2.3 con un cuerpo mayor a 100 KB responde 413` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 3.1 — 500 genérico exacto | Test `3.1 un error no controlado responde 500 con cuerpo genérico exacto` en `tests/seguridad.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 3.2 — sin stack ni rutas en error | Test `3.2 la respuesta 500 no contiene stack, rutas internas ni el mensaje de la excepción` en `tests/seguridad.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 3.3 — inyección en :codigo → 404 | Test `3.3 GET /cursos/1INF30<script> responde 404 sin reflejar la inyección` en `tests/seguridad.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 4.1 — aprobados no es arreglo → 400 | Test `4.1 con aprobados: "1INF25" (string) responde 400` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 4.2 — elemento no string → 400 | Test `4.2 con [1, "1INF25"] responde 400` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 4.3 — códigos inexistentes se ignoran | Test `4.3 con un código inexistente responde 200 y no rompe el cálculo` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 4.4 — sin campo aprobados o JSON inválido → 400 | Tests `4.4 sin el campo aprobados responde 400` y `4.4 con JSON inválido responde 400` en `tests/habilitados.test.js` | Bloquea (umbral de cobertura en CI) | Run rojo por cobertura: [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 5.1 — cobertura de líneas ≥ 80 % | Gate `jest --coverage` con `coverageThreshold global lines 80` en `ci.yml` (job `test`) | Bloquea | Run rojo por cobertura (56.97 %): [45902942524](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45902942524) | Run verde (97.67 %): [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 6.1 — sin dependencias alta/crítica | Gate `npm audit --audit-level=high` en `ci.yml` (job `sca`) | Bloquea | Run rojo por lodash 4.17.20 (4 vulns altas): [45903346699](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903346699) | Run verde tras actualizar a lodash 4.18.1: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
+| 7.1 — sin secretos en el repositorio | Gate `gitleaks-action@v2` en `ci.yml` (job `secrets`) | Bloquea | No se introdujo un secreto real; el gate corre en verde desde el primer run con CI completo: [45903346699](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903346699) | Run verde: [45903728562](https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562) |
 
 ## Cambios a la propuesta de Kiro
 
-| Documento | Qué propuso Kiro | Qué cambiaste | Por qué |
-| --- | --- | --- | --- |
-| | | | |
-| | | | |
+| # | Documento | Qué propuso Kiro | Qué se cambió | Por qué |
+| --- | --- | --- | --- | --- |
+| 1 | `package.json` | Fijar `lodash` en `4.17.20` exacto | Se actualizó a `4.18.1` | La versión original tiene 4 vulnerabilidades de severidad alta (command injection, ReDoS, code injection, prototype pollution) que bloquean el gate de SCA según la política de TI. |
+| 2 | `tests/` | Concentrar todos los tests nuevos en un único archivo `habilitados.test.js` | Se separaron en tres archivos: `habilitados.test.js`, `seguridad.test.js` y `formato.test.js` | Cada archivo tiene un propósito claro: funcionalidad del endpoint, regresiones de seguridad y utilidades de formato. Separarlos facilita localizar fallos y ejecutar solo el subset relevante durante el desarrollo. |
