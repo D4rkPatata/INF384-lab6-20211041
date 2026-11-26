@@ -31,7 +31,7 @@
   - Run verde final: https://github.com/D4rkPatata/INF384-lab6-20211041/actions/runs/45903728562
   - _Requisitos: 5.1, 6.1_
 
-- [ ] 6. Completar `TRAZABILIDAD.md`
+- [x] 6. Completar `TRAZABILIDAD.md`
   - Tabla requisito → gate/test → evidencia (run fallido y corregido, o test que falla antes)
   - Sección de cambios a la propuesta de Kiro (mínimo 2)
   - _Requisitos: todos (es el entregable E4)_
