@@ -35,7 +35,27 @@
   <h1>Malla INF</h1>
   <p>Cursos de los ciclos 5 a 10 de Ingeniería Informática.</p>
 
-  <!-- ── Sección 1: listar cursos por ciclo ── -->
+  <!-- ── Sección 1: cursos habilitados ── -->
+  <h2>Cursos habilitados</h2>
+  <p>
+    Ingresa los códigos de los cursos que ya aprobaste, uno por línea o separados por coma.
+    El sistema te mostrará a qué cursos ya puedes matricularte.
+  </p>
+  <label for="aprobados">Cursos aprobados</label>
+  <textarea id="aprobados" placeholder="1INF25&#10;1INF27&#10;1INF49"></textarea>
+  <br>
+  <button id="btnHabilitados">Ver habilitados</button>
+
+  <p id="mensajeHabilitados" class="mensaje"></p>
+
+  <table id="tablaHabilitados" hidden>
+    <thead>
+      <tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Ciclo</th><th>Tipo</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- ── Sección 2: listar cursos por ciclo ── -->
   <h2>Listar cursos</h2>
   <label for="ciclo">Ciclo</label>
   <select id="ciclo">
@@ -51,26 +71,6 @@
   <p id="mensajeCursos" class="mensaje"></p>
 
   <table id="tablaCursos" hidden>
-    <thead>
-      <tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Ciclo</th><th>Tipo</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <!-- ── Sección 2: cursos habilitados ── -->
-  <h2>Cursos habilitados</h2>
-  <p>
-    Ingresa los códigos de los cursos que ya aprobaste, uno por línea o separados por coma.
-    El sistema te mostrará a qué cursos ya puedes matricularte.
-  </p>
-  <label for="aprobados">Cursos aprobados</label>
-  <textarea id="aprobados" placeholder="1INF25&#10;1INF27&#10;1INF49"></textarea>
-  <br>
-  <button id="btnHabilitados">Ver habilitados</button>
-
-  <p id="mensajeHabilitados" class="mensaje"></p>
-
-  <table id="tablaHabilitados" hidden>
     <thead>
       <tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Ciclo</th><th>Tipo</th></tr>
     </thead>
