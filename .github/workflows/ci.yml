@@ -7,18 +7,45 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  # Gate 3 — Detección de secretos (corre primero, no necesita dependencias)
+  secrets:
+    name: Deteccion de secretos (gitleaks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Escanear secretos
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Gate 2 — SCA (vulnerabilidades en dependencias)
+  sca:
+    name: SCA (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Instalar dependencias
         run: npm ci
+      - name: Auditar dependencias (alta o critica bloquea)
+        run: npm audit --audit-level=high
 
-      - name: Ejecutar pruebas
-        run: npm test
+  # Gate 1 — Tests + cobertura (>= 80% lineas)
+  test:
+    name: Tests y cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Ejecutar pruebas con umbral de cobertura 80%
+        run: npx jest --coverage
