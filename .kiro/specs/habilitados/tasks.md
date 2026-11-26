@@ -35,3 +35,9 @@
   - Tabla requisito → gate/test → evidencia (run fallido y corregido, o test que falla antes)
   - Sección de cambios a la propuesta de Kiro (mínimo 2)
   - _Requisitos: todos (es el entregable E4)_
+
+- [x] 7. Frontend para `POST /habilitados`
+  - Agregar sección en `public/index.html`: textarea con códigos aprobados (uno por línea o separados por coma), botón y tabla de resultados
+  - El frontend envía `{"aprobados": [...]}` y muestra `habilitados` en la tabla existente
+  - Manejar errores 400/413 mostrando el mensaje de la API
+  - _Requisitos: 1.1–1.6 (uso funcional del endpoint)_

@@ -7,18 +7,36 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
     h1 { margin-bottom: 0.25rem; }
+    h2 { margin-top: 2rem; border-top: 2px solid #ddd; padding-top: 1rem; }
     label { font-weight: 600; margin-right: 0.5rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
     th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; }
     th { background: #f3f3f3; }
     td.num { text-align: right; }
-    #mensaje { margin-top: 1rem; color: #a33; }
+    .mensaje { margin-top: 1rem; }
+    .mensaje.error { color: #a33; }
+    .mensaje.ok { color: #2a2; }
+    textarea {
+      width: 100%; box-sizing: border-box;
+      height: 7rem; font-family: monospace; font-size: 0.9rem;
+      padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px;
+      resize: vertical; margin-top: 0.5rem;
+    }
+    button {
+      margin-top: 0.75rem; padding: 0.5rem 1.5rem;
+      background: #0070f3; color: #fff; border: none;
+      border-radius: 4px; cursor: pointer; font-size: 1rem;
+    }
+    button:hover { background: #005bb5; }
+    button:disabled { background: #999; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <h1>Malla INF</h1>
   <p>Cursos de los ciclos 5 a 10 de Ingeniería Informática.</p>
 
+  <!-- ── Sección 1: listar cursos por ciclo ── -->
+  <h2>Listar cursos</h2>
   <label for="ciclo">Ciclo</label>
   <select id="ciclo">
     <option value="">Todos</option>
@@ -30,9 +48,29 @@
     <option value="10">10</option>
   </select>
 
-  <p id="mensaje"></p>
+  <p id="mensajeCursos" class="mensaje"></p>
 
-  <table id="tabla" hidden>
+  <table id="tablaCursos" hidden>
+    <thead>
+      <tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Ciclo</th><th>Tipo</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- ── Sección 2: cursos habilitados ── -->
+  <h2>Cursos habilitados</h2>
+  <p>
+    Ingresa los códigos de los cursos que ya aprobaste, uno por línea o separados por coma.
+    El sistema te mostrará a qué cursos ya puedes matricularte.
+  </p>
+  <label for="aprobados">Cursos aprobados</label>
+  <textarea id="aprobados" placeholder="1INF25&#10;1INF27&#10;1INF49"></textarea>
+  <br>
+  <button id="btnHabilitados">Ver habilitados</button>
+
+  <p id="mensajeHabilitados" class="mensaje"></p>
+
+  <table id="tablaHabilitados" hidden>
     <thead>
       <tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Ciclo</th><th>Tipo</th></tr>
     </thead>
@@ -40,22 +78,41 @@
   </table>
 
   <script>
-    const selector = document.getElementById('ciclo');
-    const tabla = document.getElementById('tabla');
-    const cuerpo = tabla.querySelector('tbody');
-    const mensaje = document.getElementById('mensaje');
+    // ── utilidades comunes ──────────────────────────────────────────────────
 
     function celda(texto, clase) {
       const td = document.createElement('td');
-      td.textContent = texto;
+      td.textContent = texto ?? '—';
       if (clase) td.className = clase;
       return td;
     }
 
-    function mostrarMensaje(texto) {
-      mensaje.textContent = texto;
-      tabla.hidden = true;
+    function llenarTabla(tbody, cursos) {
+      tbody.replaceChildren();
+      for (const curso of cursos) {
+        const fila = document.createElement('tr');
+        fila.append(
+          celda(curso.id),
+          celda(curso.name),
+          celda(Number(curso.credits).toFixed(1), 'num'),
+          celda(curso.cycle ?? 'Electivo'),
+          celda(curso.type),
+        );
+        tbody.append(fila);
+      }
     }
+
+    function setMensaje(el, texto, tipo) {
+      el.textContent = texto;
+      el.className = `mensaje ${tipo ?? ''}`;
+    }
+
+    // ── sección 1: listar cursos ────────────────────────────────────────────
+
+    const selector       = document.getElementById('ciclo');
+    const tablaCursos    = document.getElementById('tablaCursos');
+    const tbodyCursos    = tablaCursos.querySelector('tbody');
+    const mensajeCursos  = document.getElementById('mensajeCursos');
 
     async function cargarCursos() {
       const ciclo = selector.value;
@@ -63,38 +120,75 @@
 
       try {
         const res = await fetch(url);
-        if (res.status === 404) {
-          mostrarMensaje('API de cursos aún no implementada');
-          return;
-        }
         if (!res.ok) {
-          const cuerpoError = await res.json().catch(() => ({}));
-          mostrarMensaje(cuerpoError.error || `Error ${res.status}`);
+          const data = await res.json().catch(() => ({}));
+          setMensaje(mensajeCursos, data.error || `Error ${res.status}`, 'error');
+          tablaCursos.hidden = true;
           return;
         }
-
         const cursos = await res.json();
-        cuerpo.replaceChildren();
-        for (const curso of cursos) {
-          const fila = document.createElement('tr');
-          fila.append(
-            celda(curso.id),
-            celda(curso.name),
-            celda(Number(curso.credits).toFixed(1), 'num'),
-            celda(curso.cycle ?? 'Electivo'),
-            celda(curso.type),
-          );
-          cuerpo.append(fila);
-        }
-        mensaje.textContent = cursos.length === 0 ? 'No hay cursos para este ciclo.' : '';
-        tabla.hidden = cursos.length === 0;
-      } catch (err) {
-        mostrarMensaje('No se pudo conectar con el servidor');
+        llenarTabla(tbodyCursos, cursos);
+        setMensaje(mensajeCursos, cursos.length === 0 ? 'No hay cursos para este ciclo.' : '', '');
+        tablaCursos.hidden = cursos.length === 0;
+      } catch {
+        setMensaje(mensajeCursos, 'No se pudo conectar con el servidor.', 'error');
+        tablaCursos.hidden = true;
       }
     }
 
     selector.addEventListener('change', cargarCursos);
     cargarCursos();
+
+    // ── sección 2: cursos habilitados ───────────────────────────────────────
+
+    const btnHabilitados      = document.getElementById('btnHabilitados');
+    const tablaHabilitados    = document.getElementById('tablaHabilitados');
+    const tbodyHabilitados    = tablaHabilitados.querySelector('tbody');
+    const mensajeHabilitados  = document.getElementById('mensajeHabilitados');
+
+    btnHabilitados.addEventListener('click', async () => {
+      // Parsear textarea: separar por saltos de línea y/o comas, limpiar blancos
+      const raw = document.getElementById('aprobados').value;
+      const aprobados = raw
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
+      btnHabilitados.disabled = true;
+      setMensaje(mensajeHabilitados, 'Consultando…', '');
+      tablaHabilitados.hidden = true;
+
+      try {
+        const res = await fetch('/habilitados', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aprobados }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          setMensaje(mensajeHabilitados, data.error || `Error ${res.status}`, 'error');
+          btnHabilitados.disabled = false;
+          return;
+        }
+
+        const habilitados = data.habilitados ?? [];
+        llenarTabla(tbodyHabilitados, habilitados);
+
+        if (habilitados.length === 0) {
+          setMensaje(mensajeHabilitados, 'No hay cursos habilitados con los aprobados indicados.', '');
+          tablaHabilitados.hidden = true;
+        } else {
+          setMensaje(mensajeHabilitados, `${habilitados.length} curso(s) habilitado(s).`, 'ok');
+          tablaHabilitados.hidden = false;
+        }
+      } catch {
+        setMensaje(mensajeHabilitados, 'No se pudo conectar con el servidor.', 'error');
+      }
+
+      btnHabilitados.disabled = false;
+    });
   </script>
 </body>
 </html>
